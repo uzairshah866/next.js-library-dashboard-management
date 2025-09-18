@@ -12,6 +12,10 @@ export default function MemoryLeak() {
 
     window.addEventListener("mousemove", () => setHovered(true));
 
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("mousemove", () => setHovered(true));
+    };
   }, []);
 
   return (

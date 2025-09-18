@@ -8,10 +8,19 @@ let books = [
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
   const { id } = req.query;
+
+  if (typeof id !== "string") {
+    return res.status(400).json({ message: 'Invalid Book ID' })
+  }
+
   const bookIndex = books.findIndex(b => b.id === id);
 
   if (bookIndex === -1) {
     return res.status(404).json({ message: 'Book not found' });
+  }
+
+  if (req.method === "GET") {
+    return res.status(200).json(books[bookIndex])
   }
 
   if (req.method === 'PUT') {
@@ -19,5 +28,8 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     return res.status(200).json(books[bookIndex]);
   }
 
-  res.status(200).json(books[bookIndex]);
+  res.setHeader('Allow', ['GET', 'PUT'])
+  return res.status(405).json({ message: 'methods not allowed' })
+
+  // res.status(200).json(books[bookIndex]);
 }
